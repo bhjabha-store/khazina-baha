@@ -144,3 +144,4 @@ main { padding: 0 14px; margin-top: -52px; position: relative; max-width: 560px;
 .be { display: flex; justify-content: space-between; align-items: baseline; background: #f6f1e3; border-radius: 12px; padding: 8px 12px; margin-top: 6px; font-size: 13.5px; }
 .be b { font-size: 16px; color: #8a6207; }
 .be-hint { font-size: 11.5px; color: var(--ink2); padding: 3px 4px 0; }
+.numin { direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }

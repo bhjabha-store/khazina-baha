@@ -201,7 +201,22 @@
   const opts = (name, list, cur) => `<div class="opts" data-opt="${name}">${list.map(([v, t]) => `<button type="button" class="opt ${String(cur) === String(v) ? "on" : ""}" data-v="${v}">${t}</button>`).join("")}</div>`;
   const optVal = name => { const b = document.querySelector(`[data-opt="${name}"] .opt.on`); return b ? b.dataset.v : null; };
   const val = id => { const el = document.getElementById(id); if (!el) return null; const v = el.value.trim(); return v === "" ? null : v; };
-  const numv = id => { const v = val(id); return v === null ? null : Number(v); };
+  // Accepts 3.16, 3,16, 3٫16, ٣٫١٦ and thousands separators like 1,250.5 or 1٬250
+  function toNum(raw) {
+    if (raw === null || raw === undefined) return null;
+    let s = String(raw).trim()
+      .replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x0660)
+      .replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x06F0)
+      .replace(/[\u066C\s\u00A0']/g, "")
+      .replace(/\u066B/g, ".");
+    if (s === "") return null;
+    if (s.includes(".") && s.includes(",")) s = s.replace(/,/g, "");
+    else if ((s.match(/,/g) || []).length === 1) s = s.replace(",", ".");
+    else s = s.replace(/,/g, "");
+    if (!/^-?\d*\.?\d+$|^-?\d+\.$/.test(s)) return NaN;
+    return Number(s);
+  }
+  const numv = id => { const v = val(id); return v === null ? null : toNum(v); };
 
   const FUNDS = [["balance", "رصيد الدينار"], ["bhjabha", "فلوس بحجابها"], ["other", "مكان آخر"]];
   function fundingField(t, kind) {
@@ -224,16 +239,16 @@
       body += `<div class="field"><label>حالة الذهب</label>${opts("cond", [["new", "جديد"], ["used", "مستعمل"], ["scrap", "كسر"]], t.condition || "used")}</div>
         <div class="field"><label>العيار</label>${opts("karat", [["18", "18"], ["21", "21"], ["24", "24"], ["", "مش محدد"]], t.karat == null ? (edit ? "" : "21") : t.karat)}</div>
         <div class="field"><label>نوع القطعة</label><input id="fItem" placeholder="خاتم، سلسلة، خراص..." value="${esc(t.item || "")}"></div>
-        <div class="row2"><div class="field"><label>الوزن (جرام)</label><input id="fQty" type="number" inputmode="decimal" step="any" value="${t.qty ?? ""}"></div>
-        <div class="field"><label id="fTotalL">المبلغ اللي دفعته</label><input id="fTotal" type="number" inputmode="decimal" step="any" value="${t.total_lyd ?? ""}"></div></div>
+        <div class="row2"><div class="field"><label>الوزن (جرام)</label><input id="fQty" type="text" inputmode="decimal" autocomplete="off" class="numin" value="${t.qty ?? ""}"></div>
+        <div class="field"><label id="fTotalL">المبلغ اللي دفعته</label><input id="fTotal" type="text" inputmode="decimal" autocomplete="off" class="numin" value="${t.total_lyd ?? ""}"></div></div>
         <div class="sum"><span class="muted">سعر الجرام</span><b id="fPer">—</b></div>`;
     } else if (asset === "usd") {
       body += `<div class="field">${opts("utype", [["cash", "كاش"], ["card", "بطاقة"]], t.usd_type || "cash")}</div>
-        <div class="row2"><div class="field"><label>كم دولار</label><input id="fQty" type="number" inputmode="decimal" step="any" value="${t.qty ?? ""}"></div>
-        <div class="field"><label>سعر الدولار</label><input id="fPrice" type="number" inputmode="decimal" step="any" value="${t.unit_price ?? ""}" placeholder="${S.prices?.usd_cash ? nf(S.prices.usd_cash, 3) : ""}"></div></div>
+        <div class="row2"><div class="field"><label>كم دولار</label><input id="fQty" type="text" inputmode="decimal" autocomplete="off" class="numin" value="${t.qty ?? ""}"></div>
+        <div class="field"><label>سعر الدولار</label><input id="fPrice" type="text" inputmode="decimal" autocomplete="off" class="numin" value="${t.unit_price ?? ""}" placeholder="${S.prices?.usd_cash ? nf(S.prices.usd_cash, 3) : ""}"></div></div>
         <div class="sum"><span class="muted">المجموع</span><b id="fGross">0</b></div>`;
     } else {
-      body += `<div class="field"><label>المبلغ (دينار)</label><input id="fQty" type="number" inputmode="decimal" step="any" value="${t.total_lyd ?? ""}"></div>
+      body += `<div class="field"><label>المبلغ (دينار)</label><input id="fQty" type="text" inputmode="decimal" autocomplete="off" class="numin" value="${t.total_lyd ?? ""}"></div>
         <div class="field"><label>من وين / لوين (اختياري)</label><input id="fNote" placeholder="مثلًا: راتب، مصاريف" value="${esc(t.note || "")}"></div>`;
     }
     if (asset !== "lyd") body += fundingField(edit ? t : null, t.kind || kind) +
@@ -306,11 +321,11 @@
     const fields = which === "gold" ? [["gold18", "عيار 18"], ["gold21", "عيار 21"], ["gold24", "عيار 24"]] : [["usd_cash", "دولار كاش"], ["usd_card", "دولار بطاقة"]];
     openSheet(`<h2>${which === "gold" ? "سعر جرام الكسر اليوم" : "سعر الدولار اليوم"}</h2>
       <div class="muted small" style="margin-bottom:12px">اللي تقبضه لو بعت توا. خليه فاضي لو ما تبيش.</div>
-      ${fields.map(([k, l]) => `<div class="field"><label>${l}</label><input id="p_${k}" type="number" inputmode="decimal" step="any" value="${p[k] ?? ""}"></div>`).join("")}
+      ${fields.map(([k, l]) => `<div class="field"><label>${l}</label><input id="p_${k}" type="text" inputmode="decimal" autocomplete="off" class="numin" value="${p[k] ?? ""}"></div>`).join("")}
       <div class="msg" id="pMsg"></div><button class="btn ${which}" id="pSave">حفظ</button><button class="btn ghost" data-close>إلغاء</button>`);
     $("#pSave").onclick = async () => {
       const row = { gold18: p.gold18 ?? null, gold21: p.gold21 ?? null, gold24: p.gold24 ?? null, usd_cash: p.usd_cash ?? null, usd_card: p.usd_card ?? null };
-      fields.forEach(([k]) => { row[k] = numv("p_" + k); });
+      for (const [k] of fields) { const v = numv("p_" + k); if (v !== null && !(v >= 0)) { $("#pMsg").textContent = "في رقم مش مظبوط."; return; } row[k] = v; }
       try { await store.insertPrices(row); } catch (e) { $("#pMsg").textContent = "ما تحفظتش: " + (e.message || e); return; }
       closeSheet(); toast("تم حفظ السعر"); await loadAll(); render();
     };

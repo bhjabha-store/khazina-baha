@@ -1,4 +1,4 @@
-const CACHE = "kb-v2";
+const CACHE = "kb-v3";
 const ASSETS = ["./", "index.html", "style.css", "app.js", "calc.js", "config.js", "manifest.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"];
