@@ -8,174 +8,25 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="خزينة بهاء">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#121c34">
+<meta name="theme-color" content="#0c2f2c">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <img src="icons/icon-192.png" alt="" class="logo">
-  <h1>خزينة بهاء</h1>
-  <button id="btnMenu" class="icon-btn hidden" aria-label="القائمة">⋯</button>
-</header>
-
-<main id="app">
-  <!-- setup notice -->
-  <section id="vSetup" class="view hidden">
-    <div class="card"><p>المنظومة لسه ما تربطتش بقاعدة البيانات.</p></div>
-  </section>
-
-  <!-- login -->
-  <section id="vLogin" class="view hidden">
-    <div class="card">
-      <h2 id="loginTitle">دخول</h2>
-      <label>الإيميل<input id="loginEmail" type="email" autocomplete="email" inputmode="email"></label>
-      <label>كلمة السر<input id="loginPass" type="password" autocomplete="current-password"></label>
-      <button id="btnLogin" class="primary">دخول</button>
-      <button id="btnToggleSignup" class="link">أول مرة؟ سجل حساب</button>
-      <p id="loginMsg" class="msg"></p>
-    </div>
-  </section>
-
-  <!-- PIN -->
-  <section id="vPin" class="view hidden">
-    <div class="card center">
-      <h2 id="pinTitle">الرقم السري</h2>
-      <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
-      <div class="pad" id="pinPad"></div>
-      <p id="pinMsg" class="msg"></p>
-    </div>
-  </section>
-
-  <!-- home -->
-  <section id="vHome" class="view hidden">
-    <div class="card hero">
-      <div class="muted">قيمة الخزينة بسعر اليوم</div>
-      <div class="big" id="hTotal">0</div>
-      <div id="hPL" class="pl">0</div>
-      <div class="muted small" id="hPriceAge"></div>
-    </div>
-
-    <div class="card">
-      <div class="sec-head"><h2>🟡 الذهب</h2><span id="gValue" class="strong"></span></div>
-      <table class="grid">
-        <thead><tr><th>العيار</th><th>الوزن</th><th>متوسط الجرام</th><th>القيمة</th><th>ربح/خسارة</th></tr></thead>
-        <tbody id="gRows"></tbody>
-      </table>
-      <div class="muted small" id="gRealized"></div>
-    </div>
-
-    <div class="card">
-      <div class="sec-head"><h2>💵 الدولار</h2><span id="uValue" class="strong"></span></div>
-      <table class="grid">
-        <thead><tr><th>النوع</th><th>المبلغ</th><th>متوسط السعر</th><th>القيمة</th><th>ربح/خسارة</th></tr></thead>
-        <tbody id="uRows"></tbody>
-      </table>
-      <div class="muted small" id="uRealized"></div>
-    </div>
-
-    <div class="card">
-      <div class="sec-head"><h2>🇱🇾 الدينار الليبي</h2><span id="lValue" class="strong"></span></div>
-      <div class="row2">
-        <button class="ghost" data-quick="lyd-in">+ إضافة دينار</button>
-        <button class="ghost" data-quick="lyd-out">− سحب دينار</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- add / edit -->
-  <section id="vAdd" class="view hidden">
-    <div class="card">
-      <h2 id="addTitle">عملية جديدة</h2>
-      <div class="seg" id="segAsset">
-        <button data-v="gold" class="on">ذهب</button>
-        <button data-v="usd">دولار</button>
-        <button data-v="lyd">دينار</button>
-      </div>
-      <div class="seg" id="segKind"></div>
-
-      <div id="fGold">
-        <label>العيار
-          <select id="iKarat"><option value="18">18</option><option value="21" selected>21</option><option value="24">24</option></select>
-        </label>
-        <label>الحالة
-          <select id="iCond"><option value="new">جديد</option><option value="used">مستعمل</option><option value="scrap">كسر</option></select>
-        </label>
-        <label>الوزن (جرام)<input id="iGrams" type="number" inputmode="decimal" step="any" min="0"></label>
-        <label>سعر الجرام (دينار)<input id="iGPrice" type="number" inputmode="decimal" step="any" min="0"></label>
-      </div>
-
-      <div id="fUsd" class="hidden">
-        <div class="seg" id="segUsdType">
-          <button data-v="cash" class="on">كاش</button>
-          <button data-v="card">بطاقة</button>
-        </div>
-        <label>كم دولار<input id="iUsd" type="number" inputmode="decimal" step="any" min="0"></label>
-        <label>سعر الدولار (دينار)<input id="iRate" type="number" inputmode="decimal" step="any" min="0"></label>
-      </div>
-
-      <div id="fLyd" class="hidden">
-        <label>المبلغ (دينار)<input id="iLyd" type="number" inputmode="decimal" step="any" min="0"></label>
-      </div>
-
-      <label>التاريخ<input id="iDate" type="date"></label>
-      <label>ملاحظة (اختياري)<input id="iNote" type="text" placeholder="مثلًا: خاتم، سلسلة، من محل فلان"></label>
-
-      <div class="total-box" id="totalBox">المجموع: <b id="iTotal">0</b> د.ل</div>
-      <p id="addMsg" class="msg"></p>
-      <button id="btnSave" class="primary">حفظ</button>
-      <button id="btnCancelEdit" class="link hidden">إلغاء التعديل</button>
-    </div>
-  </section>
-
-  <!-- prices -->
-  <section id="vPrices" class="view hidden">
-    <div class="card">
-      <h2>أسعار اليوم</h2>
-      <p class="muted small">حط سعر البيع (اللي تقبضه لو بعت). آخر أسعار دخلتها مكتوبة جوا الخانات.</p>
-      <label>جرام عيار 18<input id="p18" type="number" inputmode="decimal" step="any" min="0"></label>
-      <label>جرام عيار 21<input id="p21" type="number" inputmode="decimal" step="any" min="0"></label>
-      <label>جرام عيار 24<input id="p24" type="number" inputmode="decimal" step="any" min="0"></label>
-      <label>الدولار كاش<input id="pCash" type="number" inputmode="decimal" step="any" min="0"></label>
-      <label>الدولار بطاقة<input id="pCard" type="number" inputmode="decimal" step="any" min="0"></label>
-      <p class="muted small" id="pLast"></p>
-      <p id="priceMsg" class="msg"></p>
-      <button id="btnSavePrices" class="primary">حفظ الأسعار</button>
-    </div>
-  </section>
-
-  <!-- log -->
-  <section id="vLog" class="view hidden">
-    <div class="card">
-      <h2>السجل</h2>
-      <div id="logList"></div>
-    </div>
-  </section>
-
-  <!-- menu -->
-  <section id="vMenu" class="view hidden">
-    <div class="card">
-      <h2>الإعدادات</h2>
-      <button id="btnExport" class="ghost">تنزيل نسخة احتياطية</button>
-      <button id="btnChangePin" class="ghost">تغيير الرقم السري</button>
-      <button id="btnLock" class="ghost">قفل المنظومة</button>
-      <button id="btnLogout" class="ghost danger">خروج من الحساب</button>
-      <p class="muted small" id="whoami"></p>
-    </div>
-  </section>
-</main>
-
-<nav class="tabs hidden" id="tabs">
-  <button data-go="vHome" class="on"><span>🏦</span>الخزينة</button>
-  <button data-go="vAdd"><span>➕</span>إضافة</button>
-  <button data-go="vPrices"><span>📈</span>الأسعار</button>
-  <button data-go="vLog"><span>📜</span>السجل</button>
+<div id="root"></div>
+<nav class="nav hidden" id="nav">
+  <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></button>
+  <button data-tab="gold"><svg viewBox="0 0 24 24"><path d="M6 9h12l3 8H3z M8.5 5h7l1.5 3h-10z"/></svg><span>الذهب</span></button>
+  <button data-tab="usd"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6.5C16 5 14.3 4.5 12 4.5c-3 0-4.5 1.5-4.5 3.3 0 4.5 9.5 2.5 9.5 7.4 0 1.9-1.8 3.3-5 3.3-2.5 0-4.3-.8-5.3-2.3"/></svg><span>الدولار</span></button>
+  <button data-tab="lyd"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/></svg><span>الدينار</span></button>
 </nav>
-
+<div id="sheetWrap" class="sheet-wrap hidden"><div class="sheet-bg" data-close></div><div class="sheet" id="sheet"></div></div>
 <div id="toast" class="toast hidden"></div>
-
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="calc.js"></script>

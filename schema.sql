@@ -13,8 +13,11 @@ create table if not exists public.tx (
   unit_price numeric check (unit_price >= 0),
   total_lyd numeric not null check (total_lyd >= 0),
   note text,
+  item text,
+  funding text,
+  from_balance boolean not null default true,
   constraint tx_shape check (
-    (asset = 'gold' and kind in ('buy','sell') and karat is not null and condition is not null and unit_price is not null) or
+    (asset = 'gold' and kind in ('buy','sell') and condition is not null and unit_price is not null) or
     (asset = 'usd'  and kind in ('buy','sell') and usd_type is not null and unit_price is not null) or
     (asset = 'lyd'  and kind in ('in','out'))
   )
